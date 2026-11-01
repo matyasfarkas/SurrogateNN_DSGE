@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import signal
 import statistics
 import subprocess
 import sys
@@ -300,6 +301,50 @@ def _logged_stage(args: argparse.Namespace, name: str):
         stop.set()
         if thread is not None:
             thread.join(timeout=0.1)
+
+
+@contextmanager
+def _runtime_limit(args: argparse.Namespace, name: str):
+    """Terminate the process if a bounded stage exceeds its wall-clock budget.
+
+    NumPyro's compiled MCMC loop cannot be interrupted reliably from the Python
+    thread that invoked it.  A daemon watchdog therefore sends SIGTERM to the
+    process, which also gives an external launcher an unambiguous nonzero exit
+    status instead of allowing an opaque adaptation/sampling run to continue
+    indefinitely.
+    """
+
+    limit_seconds = float(getattr(args, "runtime_limit_seconds", 0.0) or 0.0)
+    if limit_seconds <= 0.0:
+        yield
+        return
+
+    stop = threading.Event()
+
+    def enforce_limit() -> None:
+        if stop.wait(limit_seconds):
+            return
+        elapsed = time.perf_counter() - getattr(
+            args,
+            "_benchmark_started_at",
+            time.perf_counter(),
+        )
+        print(
+            "[posterior_sampling_speed "
+            f"+{elapsed:9.2f}s] RUNTIME LIMIT: {name} exceeded "
+            f"{limit_seconds:.1f}s; sending SIGTERM",
+            file=sys.stderr,
+            flush=True,
+        )
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    thread = threading.Thread(target=enforce_limit, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join(timeout=0.1)
 
 
 def _jax_platform_name(platform: str | None) -> str | None:
@@ -1361,6 +1406,7 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         "dense_mass": bool(args.dense_mass),
         "target_accept_prob": float(args.target_accept_prob),
         "max_tree_depth": int(args.max_tree_depth),
+        "runtime_limit_seconds": float(args.runtime_limit_seconds),
         "prior_intervals": prior_intervals,
         "prior_metadata": prior_metadata,
         "sw07_initialization": args.sw07_initialization if args.preset == "sw07_paper" else None,
@@ -1427,11 +1473,12 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         f"dense_mass={args.dense_mass}",
     )
     start = time.perf_counter()
-    with _logged_stage(args, "NumPyro MCMC run"):
-        mcmc.run(
-            jax.random.PRNGKey(int(args.seed)),
-            extra_fields=("accept_prob", "diverging", "num_steps"),
-        )
+    with _runtime_limit(args, "NumPyro MCMC run"):
+        with _logged_stage(args, "NumPyro MCMC run"):
+            mcmc.run(
+                jax.random.PRNGKey(int(args.seed)),
+                extra_fields=("accept_prob", "diverging", "num_steps"),
+            )
     with _logged_stage(args, "block and collect samples"):
         _block_tree(mcmc.get_samples(group_by_chain=True))
         samples_by_chain = mcmc.get_samples(group_by_chain=True)
@@ -1629,6 +1676,15 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--target-accept-prob", type=float, default=0.8)
     parser.add_argument("--max-tree-depth", type=int, default=8)
+    parser.add_argument(
+        "--runtime-limit-seconds",
+        type=float,
+        default=0.0,
+        help=(
+            "Hard wall-clock limit for the NumPyro MCMC stage; 0 disables it. "
+            "When exceeded, the process logs the timeout and terminates with SIGTERM."
+        ),
+    )
     parser.add_argument("--dense-mass", action="store_true")
     parser.add_argument("--progress-bar", action="store_true")
     parser.add_argument(
@@ -1699,6 +1755,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.parameters = "sw07_paper_36"
     if args.preflight_only:
         args.preflight = True
+    if args.runtime_limit_seconds < 0.0:
+        parser.error("--runtime-limit-seconds must be nonnegative")
     return args
 
 

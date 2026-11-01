@@ -174,6 +174,44 @@ def test_parse_args_enables_raw_posterior_draw_storage() -> None:
     assert args.store_posterior_draws is True
 
 
+def test_parse_args_accepts_mcmc_runtime_limit() -> None:
+    module = _load_module()
+
+    args = module._parse_args(["--max-tree-depth", "5", "--runtime-limit-seconds", "14400"])
+
+    assert args.max_tree_depth == 5
+    assert args.runtime_limit_seconds == 14400.0
+
+
+def test_parse_args_rejects_negative_mcmc_runtime_limit() -> None:
+    module = _load_module()
+
+    with pytest.raises(SystemExit):
+        module._parse_args(["--runtime-limit-seconds", "-1"])
+
+
+def test_runtime_limit_guard_sends_sigterm(monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+    import signal
+    import threading
+
+    module = _load_module()
+    fired = threading.Event()
+    calls: list[tuple[int, int]] = []
+
+    def record_signal(pid: int, signum: int) -> None:
+        calls.append((pid, signum))
+        fired.set()
+
+    monkeypatch.setattr(module.os, "kill", record_signal)
+    args = SimpleNamespace(runtime_limit_seconds=0.01)
+
+    with module._runtime_limit(args, "test stage"):
+        assert fired.wait(timeout=1.0)
+
+    assert calls == [(os.getpid(), signal.SIGTERM)]
+
+
 def test_sw07_paper_spec_has_reference_target_for_every_estimand() -> None:
     module = _load_module()
 
