@@ -1,0 +1,53 @@
+{
+  "schema_version": "surrogatenn-dsge-model-source-provenance/v1",
+  "upstream_repository": {
+    "url": "https://github.com/thorek1/MacroModelling.jl.git",
+    "commit": "b224f74fb892b24918aea27f0c22f609cdba2059",
+    "license": "MIT",
+    "license_sha256": "304642ad6e86f7148b58a71720599510fa52219b151c5a92fe4e5a7f7dda309b",
+    "copyright": "Copyright (c) 2022 Thore Kockerols"
+  },
+  "sources": [
+    {
+      "path": "benchmarks/model_sources/Smets_Wouters_2007_HLT.jl",
+      "sha256": "59aff57421236fd611daff0f92363be6b9d7f0e6c67f319e491f818443c3e7a6",
+      "upstream_path": null,
+      "upstream_sha256": null,
+      "relationship": "repository-vendored complete nonlinear HLT model source with Kimball price and wage blocks; imported in commit 531f696edffdd1caf4e56a2dfb1c312bc5f7be83",
+      "redistribution_basis": "Open: the authors must record the authoritative external source and license before a public replication deposit."
+    },
+    {
+      "path": "benchmarks/model_sources/Gali_2015_chapter_3_nonlinear.jl",
+      "sha256": "53f909976abc962494693c8ba5d30223653cee6164fc9f183064e3776240fb55",
+      "upstream_path": "models/Gali_2015_chapter_3_nonlinear.jl",
+      "upstream_sha256": "53f909976abc962494693c8ba5d30223653cee6164fc9f183064e3776240fb55",
+      "relationship": "byte_identical",
+      "redistribution_basis": "MacroModelling.jl MIT license"
+    },
+    {
+      "path": "benchmarks/model_sources/Smets_Wouters_2007.jl",
+      "sha256": "46b71cb16ebe6b4964d897441c20843f47ba99ebb3476869e422cb5b00f712c0",
+      "upstream_path": "models/Smets_Wouters_2007.jl",
+      "upstream_sha256": "59337d19eafd498437da3e65e35004c8b2559eaa1673624952a49b2c4fc5683e",
+      "relationship": "upstream equations plus a provenance comment and whitespace-only normalization",
+      "redistribution_basis": "MacroModelling.jl MIT license"
+    },
+    {
+      "path": "benchmarks/model_sources/Smets_Wouters_2007_linear.jl",
+      "sha256": "c0ab9788d4695ab593a91fda47e15ceb106a616908744fe13168ab495e224958",
+      "upstream_path": null,
+      "upstream_sha256": null,
+      "relationship": "repository-authored direct MacroModelling-style translation of the Dynare replication model used by Farkas and Tatar (2023)",
+      "reference_implementation": {
+        "repository": "https://github.com/JohannesPfeifer/DSGE_mod.git",
+        "commit": "26c21f79e4c6a6b19b18e6330edc5b23489907a4",
+        "path": "Smets_Wouters_2007/Smets_Wouters_2007_45.mod",
+        "sha256": "dd1c0498262cd546404e9bf7a2d533ba5d8044a792626269aa4bad935258efb4",
+        "license": "GPL-3.0-or-later",
+        "copyright": "Copyright (C) 2007-2013 Frank Smets and Raf Wouters; Copyright (C) 2013-15 Johannes Pfeifer"
+      },
+      "redistribution_basis": "Open: treat as potentially GPL-derived until the authors complete derivative-work and journal-deposit license review; the repository MIT license does not override the reference implementation's terms."
+    }
+  ],
+  "claim_boundary": "This ledger documents technical lineage and known license metadata. It does not replace the authors' final legal and journal-policy review of third-party model and data redistribution."
+}

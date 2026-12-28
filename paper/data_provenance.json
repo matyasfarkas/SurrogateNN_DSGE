@@ -1,0 +1,30 @@
+{
+  "schema_version": "surrogatenn-dsge-external-data-provenance/v1",
+  "datasets": [
+    {
+      "name": "Smets-Wouters 2007 US model data",
+      "file_name": "usmodel_data.mat",
+      "redistributed": false,
+      "bytes": 13424,
+      "sha256": "35e09d915973e89442e50584f790f4859393219818c03ec8f2eead2b8a3c2050",
+      "official_deposit": {
+        "title": "Replication data for: Shocks and Frictions in US Business Cycles: A Bayesian DSGE Approach",
+        "authors": ["Frank Smets", "Rafael Wouters"],
+        "publisher": "American Economic Association",
+        "distributor": "Inter-university Consortium for Political and Social Research",
+        "version": "V1",
+        "doi": "10.3886/E116269V1",
+        "url": "https://doi.org/10.3886/E116269V1"
+      },
+      "verified_public_mirror": {
+        "repository": "https://github.com/JohannesPfeifer/DSGE_mod.git",
+        "commit": "26c21f79e4c6a6b19b18e6330edc5b23489907a4",
+        "path": "Smets_Wouters_2007/usmodel_data.mat",
+        "url": "https://raw.githubusercontent.com/JohannesPfeifer/DSGE_mod/26c21f79e4c6a6b19b18e6330edc5b23489907a4/Smets_Wouters_2007/usmodel_data.mat",
+        "verified_on": "2026-11-07"
+      },
+      "fetch_helper": "benchmarks/fetch_sw07_replication_data.py",
+      "claim_boundary": "The mirror supplies byte-identical access to the frozen input. The official deposit remains the dataset citation; this record does not assert a right to redistribute the data inside this repository."
+    }
+  ]
+}

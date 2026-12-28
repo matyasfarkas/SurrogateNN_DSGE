@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software and include the commit hash used for replication."
+type: software
+title: "SurrogateNN_DSGE: HLT replication companion"
+authors:
+  - family-names: Farkas
+    given-names: Matyas
+repository-code: "https://github.com/matyasfarkas/SurrogateNN_DSGE"
+url: "https://github.com/matyasfarkas/SurrogateNN_DSGE/tree/paper/hlt41-parity"
+license: MIT

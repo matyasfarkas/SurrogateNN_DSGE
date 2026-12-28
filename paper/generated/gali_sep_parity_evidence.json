@@ -1,0 +1,246 @@
+{
+  "schema_version": "surrogatenn-dsge-gali-sep-parity-evidence/v2",
+  "evidence_level": "independent_reduced_horizon_nonlinear_tree_parity",
+  "source_report": {
+    "name": "gali_sep_h5_all_clean_v2.json",
+    "sha256": "2dd04e5f118c1ae9be499eaf1468349483c42c7b8d6cfcb31833ab5cf2c4ecb8",
+    "size_bytes": 566234
+  },
+  "model": {
+    "name": "Gali_2015_chapter_3_nonlinear",
+    "equations_and_variables": 23,
+    "shocks": 3,
+    "parameters": 16,
+    "sha256": "53f909976abc962494693c8ba5d30223653cee6164fc9f183064e3776240fb55"
+  },
+  "design": {
+    "evaluations": 8,
+    "unique_parameter_points": 7,
+    "duplicate_reference_indices": [
+      0,
+      4
+    ],
+    "theta_points": [
+      [
+        1.5,
+        0.125
+      ],
+      [
+        1.32,
+        0.14
+      ],
+      [
+        1.38,
+        0.135
+      ],
+      [
+        1.44,
+        0.13
+      ],
+      [
+        1.5,
+        0.125
+      ],
+      [
+        1.56,
+        0.12
+      ],
+      [
+        1.62,
+        0.115
+      ],
+      [
+        1.68,
+        0.11
+      ]
+    ],
+    "deterministic_first_period_shock": [
+      0.12,
+      -0.08,
+      0.1
+    ],
+    "configuration": {
+      "periods": 5,
+      "branching_order": 1,
+      "nnodes": 3,
+      "sparse_tree": true,
+      "max_iter": 120,
+      "tol": 1e-10,
+      "accept_tol": 1e-10,
+      "linear_solver": "qr",
+      "fallback_solver": null,
+      "stall_iters": 25,
+      "stall_rel_tol": 0.0001,
+      "stall_abs_tol": 1e-10
+    },
+    "group_counts": [
+      1,
+      1,
+      9,
+      9,
+      9,
+      9
+    ]
+  },
+  "repositories": {
+    "surrogatenn_dsge": {
+      "commit": "790fe8011b8a46f55ff0187867b1c60f4b898f34"
+    },
+    "macromodelling_jl": {
+      "commit": "b224f74fb892b24918aea27f0c22f609cdba2059"
+    }
+  },
+  "environment": {
+    "jax": "0.4.30",
+    "jax_enable_x64": true,
+    "numpy": "2.0.2",
+    "platform": "macOS-15.7.3-arm64-arm-64bit",
+    "python": "3.9.6 (default, Dec  2 2025, 07:27:58) \n[Clang 17.0.0 (clang-1700.6.3.2)]",
+    "julia": "1.12.6"
+  },
+  "thresholds": {
+    "steady_state_max_abs": 1e-10,
+    "tree_max_abs": 1e-06,
+    "mean_path_max_abs": 1e-08,
+    "solver_residual": 1e-10
+  },
+  "metrics": {
+    "joint_cases_passed": 8,
+    "joint_cases_attempted": 8,
+    "worst_steady_state_max_abs": 9.059419880941277e-14,
+    "worst_tree_max_abs": 6.39904049748452e-08,
+    "worst_mean_path_max_abs": 6.5006817706603215e-09,
+    "worst_python_residual_norm": 5.6348163334900845e-11,
+    "worst_julia_residual_norm": 8.49798703628224e-11,
+    "per_case": [
+      {
+        "case_id": "theta_0",
+        "theta_index": 0,
+        "phi_pi": 1.5,
+        "phi_y": 0.125,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 2.222679995611543e-08,
+        "tree_rmse": 1.113437832529716e-09,
+        "mean_path_max_abs": 2.461568726630503e-09,
+        "mean_path_rmse": 3.4311925918224714e-10,
+        "python_residual_norm": 2.3631792496584285e-11,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_1",
+        "theta_index": 1,
+        "phi_pi": 1.32,
+        "phi_y": 0.14,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 6.124674101215533e-10,
+        "tree_rmse": 4.580424095616002e-11,
+        "mean_path_max_abs": 1.4040901774592385e-10,
+        "mean_path_rmse": 1.8806209379604692e-11,
+        "python_residual_norm": 2.052332641940685e-12,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_2",
+        "theta_index": 2,
+        "phi_pi": 1.38,
+        "phi_y": 0.135,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 2.7202924357538905e-09,
+        "tree_rmse": 1.274966110178974e-10,
+        "mean_path_max_abs": 9.682832313728795e-11,
+        "mean_path_rmse": 1.4052268428202208e-11,
+        "python_residual_norm": 4.826722483882492e-13,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_3",
+        "theta_index": 3,
+        "phi_pi": 1.44,
+        "phi_y": 0.13,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 6.39904049748452e-08,
+        "tree_rmse": 3.1678312406223024e-09,
+        "mean_path_max_abs": 6.5006817706603215e-09,
+        "mean_path_rmse": 9.066235592989406e-10,
+        "python_residual_norm": 5.6348163334900845e-11,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_4",
+        "theta_index": 4,
+        "phi_pi": 1.5,
+        "phi_y": 0.125,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 2.222679995611543e-08,
+        "tree_rmse": 1.113437832529716e-09,
+        "mean_path_max_abs": 2.461568726630503e-09,
+        "mean_path_rmse": 3.4311925918224714e-10,
+        "python_residual_norm": 2.3631792496584285e-11,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_5",
+        "theta_index": 5,
+        "phi_pi": 1.56,
+        "phi_y": 0.12,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 7.822607450691521e-09,
+        "tree_rmse": 4.038056431126256e-10,
+        "mean_path_max_abs": 1.0162493069287848e-09,
+        "mean_path_rmse": 1.4114512240876372e-10,
+        "python_residual_norm": 1.086004070417583e-11,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_6",
+        "theta_index": 6,
+        "phi_pi": 1.62,
+        "phi_y": 0.115,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 2.3273942773016643e-09,
+        "tree_rmse": 1.3553196122826386e-10,
+        "mean_path_max_abs": 4.43232117675052e-10,
+        "mean_path_rmse": 6.102599738497679e-11,
+        "python_residual_norm": 5.373938117691091e-12,
+        "julia_residual_norm": 8.49798703628224e-11
+      },
+      {
+        "case_id": "theta_7",
+        "theta_index": 7,
+        "phi_pi": 1.68,
+        "phi_y": 0.11,
+        "steady_state_max_abs": 9.059419880941277e-14,
+        "tree_max_abs": 4.1455816557345315e-10,
+        "tree_rmse": 4.291794432062249e-11,
+        "mean_path_max_abs": 1.9741408507911729e-10,
+        "mean_path_rmse": 2.689017288880753e-11,
+        "python_residual_norm": 2.8258741206147863e-12,
+        "julia_residual_norm": 8.49798703628224e-11
+      }
+    ]
+  },
+  "duplicate_reference": {
+    "indices": [
+      0,
+      4
+    ],
+    "python_tree_sha256": "2ab477e02b97a6499e7bc12ec7d67a4a4195887c525d580edf211df5ac238563",
+    "julia_tree_sha256": "9775ed8cf941c4e48caa926853fd01088f21fb6e164708566302968d7344b481"
+  },
+  "claims": {
+    "supported": [
+      "The local and upstream files are byte-identical copies of the declared full nonlinear Gali model.",
+      "Independent Python and MacroModelling.jl nonlinear SEP solves agree on the complete reduced-horizon sparse scenario tree at all eight evaluations within the frozen tolerance.",
+      "The expected paths implied by those trees agree at all eight evaluations within the frozen tolerance.",
+      "The test activates all three deterministic shock channels and preserves every attempted design point."
+    ],
+    "not_supported": [
+      "production-horizon nonlinear trajectory parity",
+      "nonlinear likelihood parity",
+      "posterior fidelity or parameter recovery",
+      "GPU correctness or throughput",
+      "publication readiness"
+    ]
+  },
+  "publication_ready": false
+}
