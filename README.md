@@ -34,8 +34,10 @@ criteria. Keep [both results](docs/hlt41_gpu_comparison.json) when
 reporting performance. The [longer chain sweep](docs/hlt41_sweep.md)
 is a protocol, not a completed comparison in this snapshot.
 
-These results do not establish agreement for a full nonlinear HLT
-posterior. Separate historical Gal&iacute; tests cover the
+The separate [nonlinear posterior audit](docs/hlt18_posterior.md)
+matches 8,000 Julia log densities for an 18-parameter gated surrogate.
+Two retained divergences prevent a sampler pass. It is not a validation
+against a direct SEP posterior. Historical Gal&iacute; tests cover the
 [first-order model](paper/generated/gali_core_parity_evidence.md),
 [short stochastic extended paths](paper/generated/gali_sep_parity_evidence.md)
 and [one likelihood transition](paper/generated/gali_sep_likelihood_evidence.md).

@@ -18,6 +18,7 @@ jobs:
       - name: Runtime diagnostics
         run: |
           python scripts/check_paper_evidence.py
+          python scripts/check_hlt18_evidence.py
           surrogatenn-dsge info --json
           surrogatenn-dsge smoke --dtype float64 --json
       - name: Test
