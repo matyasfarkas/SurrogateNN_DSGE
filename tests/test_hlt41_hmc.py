@@ -15,6 +15,21 @@ def benchmark(monkeypatch):
     return hlt41_hmc
 
 
+def test_portable_initial_logits(benchmark, tmp_path):
+    path = tmp_path / "starts.npz"
+    x = benchmark.initial_logits(123, 16, 41)
+    np.testing.assert_array_equal(x, np.random.default_rng(123).logistic(size=(16, 41)))
+    x[0, 1] = np.nextafter(x[0, 1], 1.)
+    np.savez(path, hmc16=x)
+    assert benchmark.initial_logits(123, 16, 41, archive=path).tobytes() == x.tobytes()
+    with pytest.raises(ValueError, match="seeded design"):
+        benchmark.initial_logits(124, 16, 41, archive=path)
+    for invalid in (x.astype(np.float32), x.T, x + 1e-6, x * np.nan):
+        np.savez(path, hmc16=invalid)
+        with pytest.raises(ValueError, match="seeded design"):
+            benchmark.initial_logits(123, 16, 41, archive=path)
+
+
 def test_uniform_logit_density_and_gradient(benchmark):
     z = jnp.array([-1., 0., 2.])
     target = benchmark.uniform_target(lambda _: 0., jnp.array([1., 4., 8.]), jnp.array([2., 6., 12.]))
@@ -160,6 +175,70 @@ def test_sweep_pins_stream_and_checks_bundle(benchmark, monkeypatch, tmp_path):
     (tmp_path / "normalized.flag").write_bytes(b"changed")
     with pytest.raises(ValueError, match="checksum"):
         verify(tmp_path)
+
+
+def test_portable_manifest_rejects_other_changes(benchmark, tmp_path, monkeypatch):
+    import audit_hlt41_sweep as audit
+
+    loader = tmp_path / "loader"
+    loader.write_bytes(b"portable starts")
+    cpu, gpu = tmp_path / "cpu", tmp_path / "gpu"
+    cpu.write_text("old  benchmarks/hlt41_hmc.py\nreference  src/model.py\n")
+    digest = hashlib.sha256(loader.read_bytes()).hexdigest()
+    gpu.write_text(cpu.read_text().replace("old", digest))
+    with pytest.raises(ValueError, match="original reviewed bundles"):
+        audit.portable_manifest(cpu, gpu, loader)
+    digests = tuple(hashlib.sha256(p.read_bytes()).hexdigest() for p in (cpu, gpu))
+    monkeypatch.setattr(audit, "HISTORICAL_BUNDLES", digests)
+    assert audit.portable_manifest(cpu, gpu, loader) == digests[1]
+    gpu.write_text(gpu.read_text().replace("reference", "wrong"))
+    with pytest.raises(ValueError, match="differs beyond"):
+        audit.portable_manifest(cpu, gpu, loader)
+
+
+def test_export_only_verified_starts(benchmark, tmp_path, monkeypatch):
+    import audit_hlt41_sweep as audit
+
+    monkeypatch.setattr(audit, "CHAINS", (16,))
+    folder = tmp_path / "cpu/hmc16"
+    folder.mkdir(parents=True)
+    draws = folder / "draws.npz"
+    starts = benchmark.initial_logits(audit.SETTINGS["seed"], 16, 41)
+    np.savez(draws, initial_logits=starts, samples=np.zeros((2, 16, 41)))
+    report = dict(platform="cpu", config=audit.expected_config({}, 16),
+                  draws_sha256=hashlib.sha256(draws.read_bytes()).hexdigest())
+    path = folder / "report.json"
+    path.write_text(json.dumps(report))
+    saved = tmp_path / "starts.npz"
+    audit.export_starts(tmp_path, saved)
+    with np.load(saved) as raw:
+        assert raw.files == ["hmc16"]
+        np.testing.assert_array_equal(raw["hmc16"], starts)
+    with pytest.raises(FileExistsError):
+        audit.export_starts(tmp_path, saved)
+    np.savez(draws, initial_logits=starts + 1.)
+    with pytest.raises(ValueError, match="checksum"):
+        audit.export_starts(tmp_path, tmp_path / "bad.npz")
+    report["draws_sha256"] = hashlib.sha256(draws.read_bytes()).hexdigest()
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="initial logits"):
+        audit.export_starts(tmp_path, tmp_path / "bad.npz")
+    assert not (tmp_path / "bad.npz").exists()
+
+
+def test_compare_retained_paths(benchmark, tmp_path):
+    from audit_hlt41_sweep import compare_paths
+
+    cpu, gpu = tmp_path / "cpu.npz", tmp_path / "gpu.npz"
+    raw = dict(names=["x"], initial_logits=[[0.]], samples=[[[1.]], [[2.]]], accepted=[[True], [True]])
+    np.savez(cpu, **raw)
+    raw.update(samples=[[[1.]], [[2.5]]], accepted=[[True], [False]])
+    np.savez(gpu, **raw)
+    assert compare_paths(cpu, gpu) == dict(positions=2, decision_mismatches=1, max_abs_sample_difference=0.5)
+    raw.update(initial_logits=[[0.1]])
+    np.savez(gpu, **raw)
+    with pytest.raises(ValueError, match="Unmatched initial_logits"):
+        compare_paths(cpu, gpu)
 
 
 def test_sweep_rates_exclude_failed_pairs_and_resumed_totals(benchmark):

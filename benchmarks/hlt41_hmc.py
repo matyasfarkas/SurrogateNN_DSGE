@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -110,6 +111,20 @@ def _restore(folder, identity, config):
     return chunks, times, elapsed
 
 
+def initial_logits(seed, chains, dimension, *, archive=None):
+    """Use portable starts when libm rounds NumPy's logistic draws differently."""
+    expected = np.random.default_rng(seed).logistic(size=(chains, dimension))
+    if archive is None:
+        return expected
+    with np.load(archive, allow_pickle=False) as saved:
+        value = saved[f"hmc{chains}"]
+    if (value.dtype != np.float64 or value.shape != expected.shape
+            or not np.isfinite(value).all()
+            or not np.allclose(value, expected, atol=0., rtol=4*np.finfo(float).eps)):
+        raise ValueError("Saved starts differ from the seeded design")
+    return value
+
+
 def run(args, *, checkpoint=False, resume=False):
     if not jax.config.jax_enable_x64 or jax.default_backend() != args.platform:
         raise RuntimeError(f"Expected x64 on {args.platform}, got {jax.devices()}")
@@ -123,9 +138,9 @@ def run(args, *, checkpoint=False, resume=False):
     args.output.mkdir(parents=True, exist_ok=resume)
     log_prob, lower, upper, config = target()
     config.update({k: v for k, v in vars(args).items() if k not in ("output", "platform")})
-    rng = np.random.default_rng(args.seed)
     # Identical dispersed starts across devices; no tuning on retained draws.
-    position = jnp.asarray(rng.logistic(size=(args.chains, len(lower))))
+    position = jnp.asarray(initial_logits(args.seed, args.chains, len(lower),
+                                          archive=os.environ.get("HLT41_STARTS")))
     init = np.asarray(position)
     config["initial_sha256"] = hashlib.sha256(init.tobytes()).hexdigest()
     keys = jax.random.split(jax.random.PRNGKey(args.seed), (args.warmup + args.draws) // args.chunk)

@@ -11,5 +11,8 @@ replication materials, not the development history or working manuscript.
   comparisons for the 41 likelihood derivatives.
 - Provide CPU/GPU replay, static HMC checkpoints, ordered-QZ rescoring
   and explicit convergence criteria for reporting effective samples per second.
-- Preserve the failed and passing eight-chain comparisons. No conclusion
-  about the longer sweep or nonlinear HLT estimation is included.
+- Preserve the failed and passing eight-chain comparisons. Report the
+  [16 to 128 chain sweep](docs/hlt41_sweep.md) separately, with portable
+  starting points and checks for resumed runs.
+- Distinguish the [nonlinear surrogate audit](docs/hlt18_posterior.md)
+  from first-order HMC throughput.

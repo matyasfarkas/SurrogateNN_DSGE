@@ -31,8 +31,14 @@ HMC comparison tested a **local uniform prior**, not the wide design.
 Within each of two matched random streams CPU and GPU made identical
 retained acceptance decisions. Only one stream passed all convergence
 criteria. Keep [both results](docs/hlt41_gpu_comparison.json) when
-reporting performance. The [longer chain sweep](docs/hlt41_sweep.md)
-is a protocol, not a completed comparison in this snapshot.
+reporting performance.
+
+The [16 to 128 chain sweep](docs/hlt41_sweep.md) used the same local
+target and the passing stream setting. All four pairs met the criteria.
+At 128 chains, the RTX 4090 produced 12.00 times the M4's minimum bulk
+ESS per second during retained sampling. The M4 resumed from a checkpoint,
+so we exclude that pair from total-time comparisons. At 64 chains the
+ratio including setup and warmup was 6.96. These are first-order results.
 
 The separate [nonlinear posterior audit](docs/hlt18_posterior.md)
 matches 8,000 Julia log densities for an 18-parameter gated surrogate.

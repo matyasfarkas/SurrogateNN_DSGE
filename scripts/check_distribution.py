@@ -29,7 +29,7 @@ def check(folder: Path):
             raise ValueError("Missing package in wheel")
     required = {"LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff", "paper/model_source_provenance.json",
                 "docs/hlt41_design.json", "docs/hlt_normalized_cpu.csv", "docs/hlt41_gpu_comparison.json",
-                "scripts/check_paper_evidence.py",
+                "docs/hlt41_sweep.json", "docs/hlt41_sweep.md", "scripts/check_paper_evidence.py",
                 "benchmarks/results/test_payloads.json", "src/surrogatenn_dsge/__init__.py"}
     with tarfile.open(sources[0]) as archive:
         for member in archive:
